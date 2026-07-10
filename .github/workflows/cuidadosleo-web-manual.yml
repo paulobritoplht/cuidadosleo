@@ -1,0 +1,57 @@
+name: cuidadosleo-web-manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'Número do build para deploy'
+        required: true
+        type: number
+      env:
+        description: 'Ambiente de destino'
+        required: true
+        type: choice
+        options:
+          - prod
+          - homolog
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: 585008066177.dkr.ecr.us-east-1.amazonaws.com
+  ECR_REPOSITORY: cuidadosleo
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        run: |
+          aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+
+      - name: Pull image with build number tag
+        run: |
+          docker pull $ECR_REGISTRY/$ECR_REPOSITORY:${{ inputs.build_number }}
+
+      - name: Tag image
+        run: |
+          docker tag $ECR_REGISTRY/$ECR_REPOSITORY:${{ inputs.build_number }} $ECR_REGISTRY/$ECR_REPOSITORY:${{ inputs.env }}-latest
+
+      - name: Push image to ECR
+        run: |
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ inputs.env }}-latest
+
+      - name: Force update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster ${{ inputs.env }} \
+            --service cuidadosleo-${{ inputs.env }} \
+            --force-new-deployment \
+            --region $AWS_REGION
