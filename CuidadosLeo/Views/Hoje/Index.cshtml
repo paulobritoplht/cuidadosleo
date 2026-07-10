@@ -1,0 +1,61 @@
+@model CuidadosLeo.ViewModels.HojeViewModel
+@{ ViewData["Title"] = "Hoje"; }
+
+<h3 class="mb-3">📋 Agenda de hoje — @DateTime.Now.ToString("dddd, dd 'de' MMMM", new System.Globalization.CultureInfo("pt-BR"))</h3>
+
+@if (Model.PlantaoHoje != null)
+{
+    <div class="leo-card">👤 Plantão de hoje: <strong>@Model.PlantaoHoje</strong></div>
+}
+
+@if (Model.EdredomVencido)
+{
+    <div class="leo-card" style="border-color:var(--alert);background:var(--alert-soft)">
+        🛏️ <strong>Edredom vencido!</strong> Já passou da hora de lavar. <a asp-controller="Higiene" asp-action="Index">Registrar lavagem →</a>
+    </div>
+}
+else if (Model.EdredomDiasRestantes != null)
+{
+    <div class="leo-chip chip-prim mb-3">🛏️ Edredom: @Model.EdredomDiasRestantes dia(s) até a próxima lavagem</div>
+}
+
+<div class="leo-card">
+    <div class="d-flex gap-2 mb-2">
+        <form asp-controller="Hoje" asp-action="RegistroRapido" method="post">
+            <input type="hidden" name="subtipo" value="bombinha" />
+            <button class="btn btn-leo-warn btn-sm" type="submit">💨 Bombinha feita ✓</button>
+        </form>
+        <form asp-controller="Hoje" asp-action="RegistroRapido" method="post">
+            <input type="hidden" name="subtipo" value="oxigenio" />
+            <button class="btn btn-leo-alert btn-sm" type="submit">🫧 O₂ colocado ✓</button>
+        </form>
+        <a class="btn btn-leo-prim btn-sm" asp-controller="Registros" asp-action="Novo">➕ Novo registro</a>
+    </div>
+</div>
+
+<div>
+    @foreach (var t in Model.Agenda)
+    {
+        var cls = t.Feita ? "done" : (t.Atrasada ? "late" : "");
+        <div class="task-item @cls">
+            <div style="font-size:22px">@t.Icone</div>
+            <div class="flex-grow-1">
+                <div><strong>@t.Hora.ToString(@"hh\:mm")</strong> — @t.Nome</div>
+                @if (!string.IsNullOrEmpty(t.Detalhe))
+                {
+                    <div class="text-muted small">@t.Detalhe</div>
+                }
+            </div>
+            @if (t.Feita)
+            {
+                <span class="leo-chip chip-ok">✓ feito</span>
+            }
+            else
+            {
+                <a class="btn btn-leo-ghost btn-sm" asp-controller="Registros" asp-action="Novo" asp-route-tipo="@t.Tipo" asp-route-taskId="@t.Id" asp-route-refeicao="@t.RefeicaoCodigo">Registrar</a>
+            }
+        </div>
+    }
+</div>
+
+<div class="text-muted small mt-3">@Model.TotalHoje registro(s) hoje.</div>

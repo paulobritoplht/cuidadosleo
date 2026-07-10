@@ -1,0 +1,42 @@
+@model CuidadosLeo.ViewModels.PlantaoViewModel
+@{ ViewData["Title"] = "Equipe / Plantão"; }
+
+<h3 class="mb-3">👥 Equipe / Plantão</h3>
+
+<div class="leo-card">
+    <h5>Definir plantão de um dia</h5>
+    <form asp-action="DefinirPlantao" method="post" class="d-flex gap-2 flex-wrap">
+        @Html.AntiForgeryToken()
+        <input type="date" class="form-control" name="data" value="@Model.Hoje.ToString("yyyy-MM-dd")" style="max-width:180px" />
+        <input class="form-control" name="nome" list="equipe" placeholder="Nome da cuidadora" style="max-width:220px" />
+        <datalist id="equipe">
+            @foreach (var c in Model.Equipe) { <option value="@c.Nome"></option> }
+        </datalist>
+        <button class="btn btn-leo-prim" type="submit">Salvar</button>
+    </form>
+</div>
+
+<div class="leo-card">
+    <h5>Equipe conhecida</h5>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var c in Model.Equipe) { <span class="leo-chip chip-prim">@c.Nome</span> }
+    </div>
+    <form asp-action="AdicionarCuidadora" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input class="form-control" name="nome" placeholder="Adicionar cuidadora à equipe…" />
+        <button class="btn btn-leo-ghost" type="submit">Adicionar</button>
+    </form>
+</div>
+
+<h5 class="mt-4 mb-2">Últimos 60 dias</h5>
+<div class="table-responsive leo-card">
+    <table class="table leo-table">
+        <thead><tr><th>Data</th><th>Cuidadora</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Plantoes)
+        {
+            <tr><td>@p.Data.ToString("dd/MM/yyyy")</td><td>@p.CuidadoraNome</td></tr>
+        }
+        </tbody>
+    </table>
+</div>

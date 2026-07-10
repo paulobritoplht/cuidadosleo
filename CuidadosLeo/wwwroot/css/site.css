@@ -1,0 +1,87 @@
+:root {
+  --bg: #F7FAFD;
+  --ink: #33475E;
+  --sub: #7D93AB;
+  --prim: #8FB4DC;
+  --prim-soft: #E3EDF8;
+  --prim-deep: #4A6B94;
+  --ok: #7CCFA9;
+  --ok-soft: #E3F6EC;
+  --warn: #E8C27A;
+  --warn-soft: #FBF2DE;
+  --warn-ink: #96702A;
+  --alert: #EDA093;
+  --alert-soft: #FBE7E3;
+  --alert-ink: #B25E50;
+  --card: #FFFFFF;
+  --line: #DCE7F2;
+}
+
+html { font-size: 15px; }
+body {
+  margin-bottom: 60px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.topbar {
+  background: #fff;
+  border-bottom: 1.5px solid var(--line);
+  box-shadow: 0 3px 0 rgba(121,180,232,.10);
+}
+.topbar .navbar-brand { font-weight: 800; color: var(--prim-deep); }
+.topbar .nav-link { color: var(--ink); font-weight: 600; }
+.topbar .nav-link:hover { color: var(--prim-deep); }
+
+.leo-card {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 18px;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 3px 0 rgba(121,180,232,.12);
+  margin-bottom: 16px;
+}
+
+.leo-chip {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-block;
+}
+.chip-ok { background: var(--ok-soft); color: #2C7A54; }
+.chip-warn { background: var(--warn-soft); color: var(--warn-ink); }
+.chip-alert { background: var(--alert-soft); color: var(--alert-ink); }
+.chip-prim { background: var(--prim-soft); color: var(--prim-deep); }
+
+.btn-leo-prim { background: var(--prim); color: #fff; border: none; border-radius: 16px; font-weight: 700; box-shadow: 0 3px 0 rgba(61,90,115,.15); }
+.btn-leo-prim:hover { background: var(--prim-deep); color: #fff; }
+.btn-leo-ghost { background: var(--prim-soft); color: var(--prim-deep); border: none; border-radius: 16px; font-weight: 700; }
+.btn-leo-warn { background: var(--warn); color: #7A5A18; border: none; border-radius: 16px; font-weight: 700; box-shadow: 0 3px 0 rgba(61,90,115,.15); }
+.btn-leo-alert { background: var(--alert); color: #fff; border: none; border-radius: 16px; font-weight: 700; box-shadow: 0 3px 0 rgba(61,90,115,.15); }
+.btn-leo-ok { background: var(--ok); color: #fff; border: none; border-radius: 16px; font-weight: 700; box-shadow: 0 3px 0 rgba(61,90,115,.15); }
+
+.form-control, .form-select {
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+}
+
+.leo-toast {
+  background: var(--ok-soft);
+  color: #2C7A54;
+  border: none;
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.task-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line);
+  margin-bottom: 8px; background: #fff;
+}
+.task-item.done { background: var(--ok-soft); border-color: var(--ok); }
+.task-item.late { background: var(--alert-soft); border-color: var(--alert); }
+
+table.leo-table th { color: var(--sub); font-size: 12.5px; text-transform: uppercase; letter-spacing: .3px; }
+table.leo-table td, table.leo-table th { vertical-align: middle; border-color: var(--line); }

@@ -1,0 +1,29 @@
+@model List<CuidadosLeo.Models.Nota>
+@{ ViewData["Title"] = "Notas"; }
+
+<h3 class="mb-3">📝 Notas e lembretes da equipe</h3>
+
+<div class="leo-card">
+    <form asp-action="Adicionar" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input class="form-control" name="por" placeholder="Seu nome" style="max-width:180px" />
+        <input class="form-control" name="texto" placeholder="Escreva um lembrete para a equipe…" />
+        <button class="btn btn-leo-prim" type="submit">Adicionar</button>
+    </form>
+</div>
+
+@foreach (var n in Model)
+{
+    <div class="leo-card d-flex justify-content-between align-items-start">
+        <div>
+            <div>@n.Texto</div>
+            <div class="text-muted small">@(n.CriadoPor ?? "—") · @n.CriadoEm.ToString("dd/MM HH:mm")</div>
+        </div>
+        <form asp-action="Remover" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@n.Id" />
+            <button class="btn btn-sm btn-outline-secondary" type="submit">✕</button>
+        </form>
+    </div>
+}
+@if (Model.Count == 0) { <p class="text-muted">Nenhuma nota ainda.</p> }

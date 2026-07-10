@@ -1,0 +1,42 @@
+@model CuidadosLeo.ViewModels.HigieneViewModel
+@{ ViewData["Title"] = "Higiene"; }
+
+<h3 class="mb-3">🛏️ Higiene — Edredom</h3>
+
+<div class="leo-card" style="@(Model.Vencido ? "border-color:var(--alert);background:var(--alert-soft)" : "")">
+    @if (Model.UltimaLavagem == null)
+    {
+        <p>Ainda não há registro de lavagem do edredom.</p>
+    }
+    else
+    {
+        <p>Última lavagem: <strong>@Model.UltimaLavagem.Value.ToString("dd/MM/yyyy")</strong></p>
+        @if (Model.Vencido)
+        {
+            <p class="fw-bold" style="color:var(--alert-ink)">⚠️ Vencido! Já passou da hora de lavar (intervalo de @Model.IntervaloDias dias).</p>
+        }
+        else
+        {
+            <p>Faltam <strong>@Model.DiasRestantes</strong> dia(s) para a próxima lavagem.</p>
+        }
+    }
+    <form asp-action="RegistrarLavagem" method="post" class="d-flex gap-2 mt-2">
+        @Html.AntiForgeryToken()
+        <input class="form-control" name="por" placeholder="Seu nome" style="max-width:220px" />
+        <button class="btn btn-leo-prim" type="submit">Registrar lavagem de hoje</button>
+    </form>
+</div>
+
+<h5 class="mt-4 mb-3">📌 Lembretes fixos de cuidado</h5>
+@foreach (var (icone, titulo, texto) in Model.Lembretes)
+{
+    <div class="leo-card">
+        <div class="d-flex gap-2">
+            <div style="font-size:22px">@icone</div>
+            <div>
+                <div class="fw-bold">@titulo</div>
+                <div class="text-muted small">@texto</div>
+            </div>
+        </div>
+    </div>
+}

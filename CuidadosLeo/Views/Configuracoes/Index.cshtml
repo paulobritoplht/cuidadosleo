@@ -1,0 +1,82 @@
+@model CuidadosLeo.Models.Configuracao
+@{ ViewData["Title"] = "Configurações"; }
+
+<h3 class="mb-3">⚙️ Configurações</h3>
+
+<div class="leo-card">
+    <form asp-action="Salvar" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label fw-bold">FC para bombinha (bpm)</label><input type="number" class="form-control" name="fcBombinha" value="@Model.FcBombinha" /></div>
+            <div class="col-md-4 mb-3"><label class="form-label fw-bold">FC para oxigênio (bpm)</label><input type="number" class="form-control" name="fcOxigenio" value="@Model.FcOxigenio" /></div>
+            <div class="col-md-4 mb-3"><label class="form-label fw-bold">SpO₂ alvo (%)</label><input type="number" class="form-control" name="spo2Alvo" value="@Model.Spo2Alvo" /></div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label fw-bold">Hora de deitar</label><input type="time" class="form-control" name="horaDeitar" value="@Model.HoraDeitar.ToString(@"hh\:mm")" /></div>
+            <div class="col-md-4 mb-3"><label class="form-label fw-bold">Intervalo lavagem edredom (dias)</label><input type="number" class="form-control" name="edredomIntervaloDias" value="@Model.EdredomIntervaloDias" /></div>
+            <div class="col-md-4 mb-3 d-flex align-items-end">
+                <div class="form-check"><input type="checkbox" class="form-check-input" name="notificacoes" value="true" checked="@Model.Notificacoes" /> <label class="form-check-label">Notificações ativas</label></div>
+            </div>
+        </div>
+        <button class="btn btn-leo-prim" type="submit">Salvar configurações</button>
+    </form>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="leo-card">
+            <h5>Horários de vitais</h5>
+            @foreach (var h in Model.VitaisHorarios.OrderBy(x => x.Horario))
+            {
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>@h.Horario.ToString(@"hh\:mm")</span>
+                    <form asp-action="RemoverVitaisHorario" method="post"><input type="hidden" name="id" value="@h.Id" />@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary">✕</button></form>
+                </div>
+            }
+            <form asp-action="AdicionarVitaisHorario" method="post" class="d-flex gap-2 mt-2">
+                @Html.AntiForgeryToken()
+                <input type="time" name="horario" class="form-control" />
+                <button class="btn btn-leo-ghost" type="submit">Adicionar</button>
+            </form>
+        </div>
+
+        <div class="leo-card">
+            <h5>Horários de temperatura</h5>
+            @foreach (var h in Model.TempHorarios.OrderBy(x => x.Horario))
+            {
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>@h.Horario.ToString(@"hh\:mm")</span>
+                    <form asp-action="RemoverTempHorario" method="post"><input type="hidden" name="id" value="@h.Id" />@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary">✕</button></form>
+                </div>
+            }
+            <form asp-action="AdicionarTempHorario" method="post" class="d-flex gap-2 mt-2">
+                @Html.AntiForgeryToken()
+                <input type="time" name="horario" class="form-control" />
+                <button class="btn btn-leo-ghost" type="submit">Adicionar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="leo-card">
+            <h5>Refeições</h5>
+            @foreach (var r in Model.Refeicoes.OrderBy(x => x.Ordem))
+            {
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span>@r.Hora.ToString(@"hh\:mm") — @r.Nome @(r.Obrigatoria ? "⭐" : "")</span>
+                    <form asp-action="RemoverRefeicao" method="post"><input type="hidden" name="id" value="@r.Id" />@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary">✕</button></form>
+                </div>
+            }
+            <form asp-action="AdicionarRefeicao" method="post" class="mt-2">
+                @Html.AntiForgeryToken()
+                <div class="row g-2">
+                    <div class="col-4"><input class="form-control" name="codigo" placeholder="código" /></div>
+                    <div class="col-4"><input class="form-control" name="nome" placeholder="nome" /></div>
+                    <div class="col-2"><input type="time" class="form-control" name="hora" /></div>
+                    <div class="col-1 d-flex align-items-center"><input type="checkbox" class="form-check-input" name="obrigatoria" value="true" /></div>
+                    <div class="col-1"><button class="btn btn-leo-ghost btn-sm" type="submit">+</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

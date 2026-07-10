@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cuidados do Leléo</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-md navbar-light topbar mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Hoje" asp-action="Index">🏆 Cuidados do Leléo</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-md-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Hoje" asp-action="Index">📋 Hoje</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Registros" asp-action="Novo">➕ Registrar</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Registros" asp-action="Index">🗂️ Histórico</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Mochila" asp-action="Index">🎒 Mochila</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Higiene" asp-action="Index">🛏️ Higiene</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Notas" asp-action="Index">📝 Notas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Plantao" asp-action="Index">👥 Equipe / Plantão</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Relatorios" asp-action="Index">📊 Relatórios</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Configuracoes" asp-action="Index">⚙️ Config</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        @if (TempData["Toast"] != null)
+        {
+            <div class="alert leo-toast" role="alert">@TempData["Toast"]</div>
+        }
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer text-muted">
+        <div class="container">Feito com 💙 para o Leléo</div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

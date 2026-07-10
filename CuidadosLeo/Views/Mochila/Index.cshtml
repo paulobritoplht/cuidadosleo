@@ -1,0 +1,41 @@
+@model List<CuidadosLeo.Models.MochilaItem>
+@{ ViewData["Title"] = "Mochila"; var pendentes = Model.Count(i => !i.Checked); }
+
+<h3 class="mb-3">🎒 Mochila do Leléo</h3>
+<div class="leo-chip @(pendentes==0 ? "chip-ok" : "chip-warn") mb-3">@(pendentes==0 ? "Tudo pronto! ✓" : $"{pendentes} item(ns) faltando")</div>
+
+<div class="leo-card">
+    @foreach (var item in Model)
+    {
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <form asp-action="Toggle" method="post" class="d-flex align-items-center gap-2 flex-grow-1 mb-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@item.Id" />
+                <button type="submit" class="btn btn-sm @(item.Checked ? "btn-leo-ok" : "btn-leo-ghost")" style="min-width:38px">@(item.Checked ? "✓" : "")</button>
+                <span style="text-decoration:@(item.Checked ? "line-through" : "none")">@item.Nome</span>
+                @if (item.Obrigatorio) { <span class="leo-chip chip-alert">obrigatório</span> }
+            </form>
+            @if (item.ItemCodigo == null)
+            {
+                <form asp-action="Remover" method="post" class="mb-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.Id" />
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">✕</button>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+<div class="leo-card">
+    <form asp-action="Adicionar" method="post" class="d-flex gap-2">
+        @Html.AntiForgeryToken()
+        <input class="form-control" name="nome" placeholder="Adicionar item…" />
+        <button class="btn btn-leo-prim" type="submit">Adicionar</button>
+    </form>
+</div>
+
+<form asp-action="ReiniciarTudo" method="post">
+    @Html.AntiForgeryToken()
+    <button class="btn btn-leo-ghost" type="submit">↺ Reiniciar checklist (novo passeio)</button>
+</form>

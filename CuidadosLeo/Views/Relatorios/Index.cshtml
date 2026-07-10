@@ -1,0 +1,79 @@
+@using System.Text.Json
+@model CuidadosLeo.ViewModels.RelatorioViewModel
+@{
+    ViewData["Title"] = "Relatórios";
+    var jsonOpts = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+}
+
+<h3 class="mb-3">📊 Relatórios (BI)</h3>
+
+<div class="btn-group mb-3" role="group">
+    <a class="btn @(Model.Dias==7?"btn-leo-prim":"btn-leo-ghost")" asp-action="Index" asp-route-dias="7">7 dias</a>
+    <a class="btn @(Model.Dias==15?"btn-leo-prim":"btn-leo-ghost")" asp-action="Index" asp-route-dias="15">15 dias</a>
+    <a class="btn @(Model.Dias==30?"btn-leo-prim":"btn-leo-ghost")" asp-action="Index" asp-route-dias="30">30 dias</a>
+    <a class="btn @(Model.Dias==90?"btn-leo-prim":"btn-leo-ghost")" asp-action="Index" asp-route-dias="90">90 dias</a>
+</div>
+
+<div class="leo-card">
+    <h5>📝 Resumo do período</h5>
+    <ul>
+        @foreach (var f in Model.Frases) { <li>@f</li> }
+    </ul>
+    @if (Model.Frases.Count == 0) { <p class="text-muted">Sem dados suficientes no período.</p> }
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="leo-card">
+            <h6>SpO₂ e FC</h6>
+            <canvas id="chartVitais" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="leo-card">
+            <h6>Peso</h6>
+            <canvas id="chartPeso" height="200"></canvas>
+        </div>
+    </div>
+</div>
+<div class="leo-card">
+    <h6>Bombinha / Oxigênio por dia</h6>
+    <canvas id="chartEventos" height="120"></canvas>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        const spo2 = @Html.Raw(JsonSerializer.Serialize(Model.Spo2, jsonOpts));
+        const fc = @Html.Raw(JsonSerializer.Serialize(Model.Fc, jsonOpts));
+        const peso = @Html.Raw(JsonSerializer.Serialize(Model.Peso, jsonOpts));
+        const diasEventos = @Html.Raw(JsonSerializer.Serialize(Model.DiasEventos, jsonOpts));
+        const bombinha = @Html.Raw(JsonSerializer.Serialize(Model.BombinhaPorDia, jsonOpts));
+        const oxigenio = @Html.Raw(JsonSerializer.Serialize(Model.OxigenioPorDia, jsonOpts));
+
+        new Chart(document.getElementById('chartVitais'), {
+            type: 'line',
+            data: {
+                labels: spo2.map(p => p.x),
+                datasets: [
+                    { label: 'SpO₂ (%)', data: spo2.map(p => p.y), borderColor: '#79B4E8', tension: .3 },
+                    { label: 'FC (bpm)', data: fc.map(p => p.y), borderColor: '#F09A8D', tension: .3 },
+                ]
+            }
+        });
+        new Chart(document.getElementById('chartPeso'), {
+            type: 'line',
+            data: { labels: peso.map(p => p.x), datasets: [{ label: 'Peso (kg)', data: peso.map(p => p.y), borderColor: '#7CCFA9', tension: .3 }] }
+        });
+        new Chart(document.getElementById('chartEventos'), {
+            type: 'bar',
+            data: {
+                labels: diasEventos,
+                datasets: [
+                    { label: 'Bombinha', data: bombinha, backgroundColor: '#F2C879' },
+                    { label: 'Oxigênio', data: oxigenio, backgroundColor: '#F09A8D' },
+                ]
+            }
+        });
+    </script>
+}
